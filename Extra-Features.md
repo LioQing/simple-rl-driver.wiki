@@ -429,6 +429,23 @@ Then, try it out with the option `--nn-vis (300, 200)`.
 
 The training mode implementation is nearly identical so we can just copy and paste, but with one difference, that is we don't have a `restart` function in training mode, instead it is the [`next_iter`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-4/train/main.py#L165) function.
 
+```py
+    # Define the next iteration function for the AI cars
+    def next_iter():
+        
+        # ...
+
+        #vv NEW vv#
+
+        # Update the neural network visualization if enabled
+        #
+        # Set it to the weights of the first AI car, i.e. the most fit car
+        if args.nn_vis:
+            car_nn_vis.set_weights(_____)
+
+        #^^ NEW ^^#
+```
+
 <details>
 
 <summary>Solution Code</summary>
@@ -436,36 +453,18 @@ The training mode implementation is nearly identical so we can just copy and pas
 ```py
     # Define the next iteration function for the AI cars
     def next_iter():
-        # Sort the AI cars by fitness in descending order so that we can select
-        # the top `args.select_count` cars for the next iteration
-        ai_cars.sort(key=lambda x: x.fitness, reverse=True)
+        
+        # ...
 
-        # Mutate the neural networks of the cars that are not selected
-        #
-        # Loop from `args.select_count` to the end of the list
-        #
-        # Set the neural network of the i-th car to be a deep copy of the
-        # `i % args.select_count`-th car's neural network
-        #
-        # Mutate with `args.mutate_noise`, `args.mutate_learn_rate`, and the
-        # car's own fitness
-        for i in range(args.select_count, len(ai_cars)):
-            ai_cars[i].nn = deepcopy(ai_cars[i % args.select_count].nn)
-            ai_cars[i].nn.mutate(
-                args.mutate_noise,
-                args.mutate_learn_rate,
-                ai_cars[i].fitness,
-            )
-
-        # Reset the state of each car
-        for car in ai_cars:
-            car.reset_state(track)
+        #vv NEW vv#
 
         # Update the neural network visualization if enabled
         #
         # Set it to the weights of the first AI car, i.e. the most fit car
         if args.nn_vis:
-            car_nn_vis.set_weights(_____)
+            car_nn_vis.set_weights(ai_cars[0].nn.weights)
+
+        #^^ NEW ^^#
 ```
 
 </details>
