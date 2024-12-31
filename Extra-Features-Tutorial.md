@@ -3,7 +3,7 @@
 > [!IMPORTANT]
 > This tutorial starts at the [workshop-tutorial-4](https://github.com/LioQing/simple-rl-driver/tree/workshop-tutorial-4) branch and the complete solution can be found at [workshop-all-comments](https://github.com/LioQing/simple-rl-driver/tree/workshop-all-comments) branch.
 
-This page gives a very brief tutorial (it is really very brief!) on the extra features: [AI Colored Gene Car](#ar-colored-gene-car) and [Neural Network Visualization](#neural-network-visualization).
+This page gives a very brief tutorial (it is really very brief!) on the extra features: [AI Colored Gene Car](#ai-colored-gene-car) and [Neural Network Visualization](#neural-network-visualization).
 
 > [!NOTE]
 > This tutorial does not give a comprehensive explanation on the implementations, only how to use the [`engine.entity.ai_colored_gene_car`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-4/engine/entity/ai_colored_gene_car.py) module and the [`engine.car_nn_vis`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-4/engine/car_nn_vis.py) module.
