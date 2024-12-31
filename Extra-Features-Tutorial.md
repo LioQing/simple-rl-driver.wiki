@@ -420,6 +420,18 @@ We also need to keep the weights of [`car_nn_vis`] up to date with the most fitt
 
 </details>
 
+At last, we also add a check that when `args.nn_vis` is present, `args.nn` should also be present just to be sure.
+
+```py
+    # If `args.nn_vis` is True and `args.nn` is not provided, raise a
+    # ValueError
+    if args.nn_vis and not args.nn:
+        raise ValueError(
+            "Neural network visualization `--nn-vis` requires neural network"
+            " `--neural-network`"
+        )
+```
+
 Then, try it out with the option `--nn-vis (300, 200)`.
 
 > [!NOTE]
