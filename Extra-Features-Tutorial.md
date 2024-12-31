@@ -20,10 +20,6 @@ This section updates the [`game.main`](https://github.com/LioQing/simple-rl-driv
 
 First, import the [`AIColoredGeneCar`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-4/engine/entity/ai_colored_gene_car.py#L14) class from [`engine.entity.ai_colored_gene_car`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-4/engine/entity/ai_colored_gene_car.py).
 
-<details>
-
-<summary>Solution Code</summary>
-
 ```py
 from engine.activations import activation_funcs
 from engine.entity.ai_car import AICar
@@ -32,8 +28,6 @@ from engine.entity.camera import Camera
 from engine.entity.player_car import PlayerCar
 from engine.entity.track import Track
 ```
-
-</details>
 
 Then, we can find that the parser has an argument [`color_gene`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-4/game/main.py#L277-L283), which is what we will use to let user enable the feature.
 
@@ -168,10 +162,6 @@ Compared to AI Colored Gene Car, Neural Network Visualization is a bit more comp
 
 First, import the [`CarNNVis`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-4/engine/car_nn_vis.py#L10) class from [`engine.car_nn_vis`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-4/engine/car_nn_vis.py) module.
 
-<details>
-
-<summary>Solution Code</summary>
-
 ```py
 from engine.activations import activation_funcs
 from engine.car_nn_vis import CarNNVis  # NEW
@@ -181,8 +171,6 @@ from engine.entity.camera import Camera
 from engine.entity.player_car import PlayerCar
 from engine.entity.track import Track
 ```
-
-</details>
 
 Then, we can find that the parser has an argument [`nn_vis`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-4/game/main.py#L284-L291), which is what we will use to let user enable the feature.
 
