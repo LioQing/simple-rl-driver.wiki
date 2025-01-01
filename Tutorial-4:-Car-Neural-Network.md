@@ -902,7 +902,7 @@ Then, we are going to modify the weights. We will just multiply the provided `le
 
 ## Selection
 
-Next, we are going to do a selection. We only want the most fit AI to survive and reproduce. So we are going to copy the neural network of the most fit `ai_cars` then mutate these new cars in the [`next_iter`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-3/train/main.py#L165) function of [`train.main`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-3/train/main.py) module.
+Next, we are going to do a selection. We only want the most fit AI to survive and reproduce. So we are going to copy the neural network of the most fit `ai_cars` then mutate these new cars in the [`next_iter`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-3/train/main.py#L164) function of [`train.main`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-3/train/main.py) module.
 
 To make a deep copy of the neural network, we will need [`copy.deepcopy`](https://docs.python.org/3/library/copy.html#copy.deepcopy).
 
@@ -915,7 +915,7 @@ from pathlib import Path
 from typing import List, Optional, Tuple
 ```
 
-We can see that there are 3 command-line arguments we can use: [`select_count`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-3/train/main.py#L328-L335), [`mutate_noise`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-3/train/main.py#L344-L351), and [`mutate_learn_rate`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-3/train/main.py#L352-L359).
+We can see that there are 3 command-line arguments we can use: [`select_count`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-3/train/main.py#L327-L334), [`mutate_noise`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-3/train/main.py#L343-L350), and [`mutate_learn_rate`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-3/train/main.py#L351-L358).
 
 ```py
     # Define the next iteration function for the AI cars
