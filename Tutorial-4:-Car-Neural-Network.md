@@ -161,6 +161,8 @@ Then after finding `layer_sizes`, the `hiddens` are just the `layer_sizes` excep
 
 [Feedforward neural network](https://en.wikipedia.org/wiki/Feedforward_neural_network) refers to neural networks which obtains the value of the next layer's nodes based on the previous nodes value multiplied by some weights.
 
+## Mathematics
+
 More specifically, to find the value of the node in the current layer ($y$), we need to multiply the value of each node in the previous layer ($x_i$) by their assigned weights ($w_i$), then sum them together.
 
 And in reality, we also add a bias ($b$) to the summed value.
@@ -332,14 +334,16 @@ $$
 >
 > Intuitively, it is like asking the neural network to think step by step instead of doing everything in one go by keeping the value in a certain range, e.g. "Am I in danger?" -> "Can I outrun the danger?"/"Can I win against the danger?" -> "Should I run or fight?".
 
-After figuring out the math, here is a summary of what we need to do in the [`activate`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-3/engine/car_nn_vis.py#L83) function:
+## Code
+
+After figuring out the math, here is a summary of what we need to do in the [`CarNN.activate`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-3/engine/car_nn_vis.py#L83) function:
 
 1. We need to find the first hidden layer's value `self.hiddens[0]` from the `input` parameter by doing the computation $h_0 = \text{activate}\left(w_0 \text{concat}(\dots h_{-1}, [1])\right)$, except we don't have $h_{-1}$ so we replace it with the `input`.
 2. Then we loop over each adjacent layers $h_k$ and $h_{k-1}$ and apply the same computation $h_k = \text{activate}\left(w_k \text{concat}(\dots h_{k-1}, [1])\right)$.
 3. The output layer will be obtained in the same way.
 4. Remember to clip the final output to [-1, 1] because it is what [`AICar._get_input`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-3/engine/entity/ai_car.py#L211) expects.
 
-Here are some useful [numpy](https://numpy.org/) functions: [`numpy.concatenate`](https://numpy.org/doc/stable/reference/generated/numpy.concatenate.html), [`numpy.dot`](https://numpy.org/doc/stable/reference/generated/numpy.dot.html), [`numpy.clip`](https://numpy.org/doc/stable/reference/generated/numpy.clip.html).
+Here are some useful [numpy](https://numpy.org/) functions: [`numpy.concatenate`](https://numpy.org/doc/stable/reference/generated/numpy.concatenate.html), [`numpy.dot`](https://numpy.org/doc/stable/reference/generated/numpy.dot.html), [`numpy.clip`](https://numpy.org/doc/stable/reference/generated/numpy.clip.html). We will also use the `self.activation` member, which is a function we got from `__init__`.
 
 ```py
     def activate(
@@ -373,7 +377,7 @@ Here are some useful [numpy](https://numpy.org/) functions: [`numpy.concatenate`
 
         # Calculate the output layer, and also clip the values to [-1, 1]
         # because it is what is required by the car
-        return np.clip(
+        return np._____(
             np._____(
                 np._____((_____, [1.0])),
                 _____,
@@ -430,3 +434,561 @@ Here are some useful [numpy](https://numpy.org/) functions: [`numpy.concatenate`
 ```
 
 </details>
+
+## Integrating Into `AICar`
+
+Now that the `CarNN.activate` function is implemented, we can start integrating it into the [`AICar`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-3/engine/entity/ai_car.py#L16) class.
+
+As you may have noticed, the class has 2 unused members [`outputs: npt.NDArray[np.float32]`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-3/engine/entity/ai_car.py#L26) and [`nn: CarNN`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-3/engine/entity/ai_car.py#L28). We are going to create them in [`__init__`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-3/engine/entity/ai_car.py#L78), and for `nn` we will create by calling `CarNN` or `CarNN.deserialize` based on whether the `weights` parameter is provided or not.
+
+```py
+    def __init__(
+        self,
+        sensor_rots: npt.NDArray[np.float32],
+        activation: ActivationFunc,
+        weights: Optional[str] = None,
+        init_mutate_noise: float = 0.0,
+        hidden_layer_sizes: Optional[List[int]] = None,
+        color: pygame.Color = pygame.Color(0, 0, 0),
+        out_of_track_color: pygame.Color = pygame.Color(255, 0, 0),
+        sensor_color: pygame.Color = pygame.Color(255, 0, 0),
+    ):
+        # ...
+        
+        #vvv NEW vvv#
+        
+        # Check if either weights or hidden_layer_sizes is provided
+        if not weights and not hidden_layer_sizes:
+            raise ValueError(
+                "Either weights or hidden_layer_sizes must be provided"
+            )
+            
+        #^^^ NEW ^^^#
+
+        # Call the base class constructor, i.e. `Car.__init__`
+        super().__init__(
+            color=color,
+            out_of_track_color=out_of_track_color,
+        )
+
+        # Initialize the inputs, which is of length `len(sensor_rots) + 2`
+        self.inputs = np.array(
+            [0.0] * (len(sensor_rots) + 2), dtype=np.float32
+        )
+        
+        #vvv NEW vvv#
+
+        # Initialize the outputs
+        self.outputs = vec(0, 0)
+
+        # Initialize the neural network
+        #
+        # The first layer size must be the length of the inputs, followed by
+        # the hidden layer sizes, and finally the length of the outputs
+        #
+        # And deserialize the weights if provided
+        self.nn = (
+            CarNN(
+                activation=activation,
+                layer_sizes=[len(_____), *_____, _____],
+            )
+            if not weights
+            else CarNN.deserialize(
+                activation=activation,
+                string=weights,
+                init_mutate_noise=init_mutate_noise,
+            )
+        )
+            
+        #^^^ NEW ^^^#
+
+        self.forward = 0.0
+        self.turn = 0.0
+
+        self.sensor_rots = sensor_rots
+        self.sensor_color = sensor_color
+```
+
+<details>
+
+<summary>Solution Code</summary>
+
+```py
+    def __init__(
+        self,
+        sensor_rots: npt.NDArray[np.float32],
+        activation: ActivationFunc,
+        weights: Optional[str] = None,
+        init_mutate_noise: float = 0.0,
+        hidden_layer_sizes: Optional[List[int]] = None,
+        color: pygame.Color = pygame.Color(0, 0, 0),
+        out_of_track_color: pygame.Color = pygame.Color(255, 0, 0),
+        sensor_color: pygame.Color = pygame.Color(255, 0, 0),
+    ):
+        # ...
+        
+        #vvv NEW vvv#
+        
+        # Check if either weights or hidden_layer_sizes is provided
+        if not weights and not hidden_layer_sizes:
+            raise ValueError(
+                "Either weights or hidden_layer_sizes must be provided"
+            )
+            
+        #^^^ NEW ^^^#
+
+        # Call the base class constructor, i.e. `Car.__init__`
+        super().__init__(
+            color=color,
+            out_of_track_color=out_of_track_color,
+        )
+
+        # Initialize the inputs, which is of length `len(sensor_rots) + 2`
+        self.inputs = np.array(
+            [0.0] * (len(sensor_rots) + 2), dtype=np.float32
+        )
+        
+        #vvv NEW vvv#
+
+        # Initialize the outputs
+        self.outputs = vec(0, 0)
+
+        # Initialize the neural network
+        #
+        # The first layer size must be the length of the inputs, followed by
+        # the hidden layer sizes, and finally the length of the outputs
+        #
+        # And deserialize the weights if provided
+        self.nn = (
+            CarNN(
+                activation=activation,
+                layer_sizes=[len(self.inputs), *hidden_layer_sizes, 2],
+            )
+            if not weights
+            else CarNN.deserialize(
+                activation=activation,
+                string=weights,
+                init_mutate_noise=init_mutate_noise,
+            )
+        )
+            
+        #^^^ NEW ^^^#
+
+        self.forward = 0.0
+        self.turn = 0.0
+
+        self.sensor_rots = sensor_rots
+        self.sensor_color = sensor_color
+```
+
+</details>
+
+We also need to import the [`vec`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-3/engine/utils.py#L24) function for initializing the `outputs` member.
+
+```py
+from engine.activations import ActivationFunc
+from engine.car_nn import CarNN
+from engine.entity.camera import Camera
+from engine.entity.car import Car
+from engine.entity.track import Track
+from engine.utils import dir, vec  # UPDATED
+```
+
+We will then need to call the [`CarNN.activate`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-3/engine/car_nn_vis.py#L83) function from the [`AICar._get_input`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-3/engine/entity/ai_car.py#L211) function to control the car.
+
+```py
+    def _get_input(self) -> Car.Input:
+        # Prepare inputs to the neural network
+        #
+        # Normalize the speed and angular speed by their maximum values so
+        # they are within [-1, 1]
+        self.inputs[0] = self.speed / self.MAX_SPEED
+        self.inputs[1] = self.angular_speed / self.MAX_ANGULAR_SPEED
+
+        self.outputs = self.nn.activate(_____)
+
+        # Assign outputs of neural network to inputs of the car
+        self.forward = self.outputs[0]
+        self.turn = self.outputs[1]
+
+        return Car.Input(self.forward, self.turn)
+```
+
+<details>
+
+<summary>Solution Code</summary>
+
+```py
+    def _get_input(self) -> Car.Input:
+        # Prepare inputs to the neural network
+        #
+        # Normalize the speed and angular speed by their maximum values so
+        # they are within [-1, 1]
+        self.inputs[0] = self.speed / self.MAX_SPEED
+        self.inputs[1] = self.angular_speed / self.MAX_ANGULAR_SPEED
+
+        self.outputs = self.nn.activate(self.inputs)
+
+        # Assign outputs of neural network to inputs of the car
+        self.forward = self.outputs[0]
+        self.turn = self.outputs[1]
+
+        return Car.Input(self.forward, self.turn)
+```
+
+</details>
+
+If now you run the program in gameplay mode and load a neural network file, you should see the AI cars drive on along the road. Try `python main.py game -t demo0 -n demo -a 5 --follow-ai`!
+
+For the record, an argument check is also added to the [`game.main`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-3/game/main.py) module.
+
+```py
+def main_scene(args: argparse.Namespace):
+    """
+    Main scene for playing the game
+
+    :param args: The arguments
+    :return: None
+    """
+    
+    #vvv NEW vvv#
+    
+    # Argument check
+    #
+    # If `args.follow_ai` is True and `args.nn` is not provided, raise a
+    # ValueError
+    if args.follow_ai and not args.nn:
+        raise ValueError(
+            "AI follow mode `--follow-ai` requires neural network"
+            " `--neural-network`"
+        )
+        
+    #^^^ NEW ^^^#
+```
+
+# Evolutionary Algorithm & Gradient Descent
+
+Our reinforcement learning model is going to use [evolutionary algorithm](https://en.wikipedia.org/wiki/Evolutionary_algorithm), which mimicks how natrual selection works with reproduction and mutation.
+
+However, on top of the evolutionary algorithm, we will make the AI learn faster by also integrating [gradient descent](https://en.wikipedia.org/wiki/Gradient_descent), where the neural network approximate the direction of the change needed to be made to the weights to give a better result in the next generation.
+
+## Mutation & Gradient Descent
+
+We are going to first implement the [`CarNN.mutate`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-3/engine/car_nn.py#L159) function.
+
+Before we actually implement the mutation, the function also has another feature - to initialize the neural network by simplying applying some noise to it. By noise, we mean to add or subtract a random value, where the random value is generated by a [normal distribution](https://en.wikipedia.org/wiki/Normal_distribution).
+
+When noise is higher, the scale of the normal distribution should be larger, and vice versa when noise is smaller. The [`numpy.random.normal`](https://numpy.org/doc/stable/reference/random/generated/numpy.random.normal.html) nicely provide a `scale` argument for this.
+
+```py
+    def mutate(
+        self,
+        noise: float,
+        learn_rate: float = 0,
+        curr_fitness: Optional[float] = None,
+    ):
+        """
+        Mutate the neural network.
+
+        :param noise: The noise
+        :param learn_rate: The learning rate
+        :param curr_fitness: The current fitness
+        :return: None
+        """
+        
+        #vvv NEW vvv#
+        
+        # If either there is no previous weights, or the current fitness is
+        # none, or the learning rate is zero, only noise will be added
+        if (
+            self.prev_weights is None
+            or curr_fitness is None
+            or learn_rate == 0
+        ):
+            # Add noise centering around 0 to the weights
+            for i in range(len(self.weights)):
+                self.weights[i] += np.random.normal(
+                    loc=_____, scale=_____, size=_____
+                )
+            return
+        
+        #^^^ NEW ^^^#
+```
+
+<details>
+
+<summary>Solution Code</summary>
+
+```py
+    def mutate(
+        self,
+        noise: float,
+        learn_rate: float = 0,
+        curr_fitness: Optional[float] = None,
+    ):
+        """
+        Mutate the neural network.
+
+        :param noise: The noise
+        :param learn_rate: The learning rate
+        :param curr_fitness: The current fitness
+        :return: None
+        """
+        
+        #vvv NEW vvv#
+        
+        # If either there is no previous weights, or the current fitness is
+        # none, or the learning rate is zero, only noise will be added
+        if (
+            self.prev_weights is None
+            or curr_fitness is None
+            or learn_rate == 0
+        ):
+            # Add noise centering around 0 to the weights
+            for i in range(len(self.weights)):
+                self.weights[i] += np.random.normal(
+                    loc=0, scale=noise, size=self.weights[i].shape
+                )
+            return
+        
+        #^^^ NEW ^^^#
+```
+
+</details>
+
+For the actual mutation, we will not just randomly mutate our weights between each generation, we will do a gradient descent to approximate how should we mutate.
+
+Our gradient descent method is rather simple and intuitive: if the change between the previous generation and current generation increased the fitness of the AI, then we mutate similar to the previous changes, otherwise we try to mutate in the opposite way.
+
+First, let's find how the fitness has changed, and also what was the previous change in weights.
+
+```py
+    def mutate(
+        self,
+        noise: float,
+        learn_rate: float = 0,
+        curr_fitness: Optional[float] = None,
+    ):
+    	# ...
+        
+        #vvv NEW vvv#
+        
+        # Gradient descent
+        #
+        # Find the change in fitness and weights
+        dfitness = _____ - self._____
+        dweights = [
+            _____ - _____
+            for _____, _____ in zip(self._____, self._____)
+        ]
+
+        # Update the previous fitness and weights for the next iteration
+        #
+        # We don't need these values for the calculation later
+        self.prev_fitness = curr_fitness
+        self.prev_weights = self.weights
+        
+        #^^^ NEW ^^^#
+```
+
+<details>
+
+<summary>Solution Code</summary>
+
+```py
+    def mutate(
+        self,
+        noise: float,
+        learn_rate: float = 0,
+        curr_fitness: Optional[float] = None,
+    ):
+    	# ...
+        
+        #vvv NEW vvv#
+        
+        # Gradient descent
+        #
+        # Find the change in fitness and weights
+        dfitness = curr_fitness - self.prev_fitness
+        dweights = [
+            weight - prev_weight
+            for weight, prev_weight in zip(self.weights, self.prev_weights)
+        ]
+
+        # Update the previous fitness and weights for the next iteration
+        #
+        # We don't need these values for the calculation later
+        self.prev_fitness = curr_fitness
+        self.prev_weights = self.weights
+        
+        #^^^ NEW ^^^#
+```
+
+</details>
+
+Then, we are going to modify the weights. We will just multiply the provided `learn_rate` with the direction of the fitness change and value of weight change and the noise.
+
+```py
+    def mutate(
+        self,
+        noise: float,
+        learn_rate: float = 0,
+        curr_fitness: Optional[float] = None,
+    ):
+    	# ...
+        
+        #vvv NEW vvv#
+        
+        # Get the sign of the change in fitness, which indicates whether the
+        # previous change was good or bad
+        #
+        # The sign multiplied by the change in weights gives a general idea of
+        # how much the weights should be changed
+        #
+        # Then we also multiply the learning rate so taht the change does not
+        # overshoot
+        #
+        # Finally, we multiply by some noise to simulate spontaneous mutation
+        sign = _____
+        for i in range(len(self.weights)):
+            self.weights[i] += (
+                _____
+                * sign
+                * _____
+                * np.random.normal(loc=_____, scale=noise, size=dweights[i].shape)
+            )
+            
+        #^^^ NEW ^^^#
+```
+
+<details>
+
+<summary>Solution Code</summary>
+
+```py
+    def mutate(
+        self,
+        noise: float,
+        learn_rate: float = 0,
+        curr_fitness: Optional[float] = None,
+    ):
+    	# ...
+        
+        #vvv NEW vvv#
+        
+        # Get the sign of the change in fitness, which indicates whether the
+        # previous change was good or bad
+        #
+        # The sign multiplied by the change in weights gives a general idea of
+        # how much the weights should be changed
+        #
+        # Then we also multiply the learning rate so taht the change does not
+        # overshoot
+        #
+        # Finally, we multiply by some noise to simulate spontaneous mutation
+        sign = np.sign(dfitness)
+        for i in range(len(self.weights)):
+            self.weights[i] += (
+                learn_rate
+                * sign
+                * dweights[i]
+                * np.random.normal(loc=1, scale=noise, size=dweights[i].shape)
+            )
+            
+        #^^^ NEW ^^^#
+```
+  
+</details>
+
+## Selection
+
+Next, we are going to do a selection. We only want the most fit AI to survive and reproduce. So we are going to copy the neural network of the most fit `ai_cars` then mutate these new cars in the [`next_iter`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-3/train/main.py#L165) function of [`train.main`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-3/train/main.py) module.
+
+To make a deep copy of the neural network, we will need [`copy.deepcopy`](https://docs.python.org/3/library/copy.html#copy.deepcopy).
+
+```py
+import argparse
+import math
+import random
+from copy import deepcopy  # NEW
+from pathlib import Path
+from typing import List, Optional, Tuple
+```
+
+We can see that there are 3 command-line arguments we can use: [`select_count`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-3/train/main.py#L328-L335), [`mutate_noise`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-3/train/main.py#L344-L351), and [`mutate_learn_rate`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-3/train/main.py#L352-L359).
+
+```py
+    # Define the next iteration function for the AI cars
+    def next_iter():
+        
+        #vvv NEW vvv#
+        
+        # Sort the AI cars by fitness in descending order so that we can select
+        # the top `args.select_count` cars for the next iteration
+        ai_cars.sort(key=lambda x: x.fitness, reverse=True)
+
+        # Mutate the neural networks of the cars that are not selected
+        #
+        # Loop from `args.select_count` to the end of the list
+        #
+        # Set the neural network of the i-th car to be a deep copy of the
+        # `i % args.select_count`-th car's neural network
+        #
+        # Mutate with `args.mutate_noise`, `args.mutate_learn_rate`, and the
+        # car's own fitness
+        for i in range(args._____, len(ai_cars)):
+            ai_cars[i].nn = deepcopy(ai_cars[_____].nn)
+            ai_cars[i].nn.mutate(
+                args._____,
+                args._____,
+                ai_cars[i]._____,
+            )
+            
+        #^^^ NEW ^^^#
+        
+        # Reset the state of each car
+        for car in ai_cars:
+            car.reset_state(track)
+```
+
+<details>
+
+<summary>Solution Code</summary>
+
+```py
+    # Define the next iteration function for the AI cars
+    def next_iter():
+        
+        #vvv NEW vvv#
+  
+        # Sort the AI cars by fitness in descending order so that we can select
+        # the top `args.select_count` cars for the next iteration
+        ai_cars.sort(key=lambda x: x.fitness, reverse=True)
+
+        # Mutate the neural networks of the cars that are not selected
+        #
+        # Loop from `args.select_count` to the end of the list
+        #
+        # Set the neural network of the i-th car to be a deep copy of the
+        # `i % args.select_count`-th car's neural network
+        #
+        # Mutate with `args.mutate_noise`, `args.mutate_learn_rate`, and the
+        # car's own fitness
+        for i in range(args.select_count, len(ai_cars)):
+            ai_cars[i].nn = deepcopy(ai_cars[i % args.select_count].nn)
+            ai_cars[i].nn.mutate(
+                args.mutate_noise,
+                args.mutate_learn_rate,
+                ai_cars[i].fitness,
+            )
+            
+        #^^^ NEW ^^^#
+        
+        # Reset the state of each car
+        for car in ai_cars:
+            car.reset_state(track)
+```
+  
+</details>
+
+And that's all! If you run the program in training mode, you should see that after each iteration, the AI behaves slightly different. Try `python main.py train -t demo0 -n demo` or with a fresh neural network `python main.py train -t demo0 demo1 demo2 -n my-nn -s -90 -45 0 45 90 -z 4 4 2`.
