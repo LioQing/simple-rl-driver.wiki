@@ -161,7 +161,7 @@ Then after finding `layer_sizes`, the `hiddens` are just the `layer_sizes` excep
 
 [Feedforward neural network](https://en.wikipedia.org/wiki/Feedforward_neural_network) refers to neural networks which obtains the value of the next layer's nodes based on the previous nodes value multiplied by some weights.
 
-More specifically, to find the value of the node in the next layer ($y$), we need to multiply the value of each node $i$ in the previous layer ($x_i$) by their assigned weights ($w_i$), then sum them together.
+More specifically, to find the value of the node in the current layer ($y$), we need to multiply the value of each node in the previous layer ($x_i$) by their assigned weights ($w_i$), then sum them together.
 
 And in reality, we also add a bias ($b$) to the summed value.
 
@@ -179,7 +179,12 @@ $$
 
 Where the $w$ is written as $m$, the $b$ is written as $c$, and the index $0$ is ignored since there is only one $x$.
 
-But when there are more $x$ values (i.e. the layer has multiple nodes), the form will generalize to:
+> [!NOTE]
+> The reason why we only use a linear function (as compared to for example a [quadratic function](https://en.wikipedia.org/wiki/Quadratic_function)) between nodes is mainly because it is the most simple expression of relationship between values, and that more complicated relationships are instead modelled by having multiple layers.
+>
+> As we multiply more and more hidden layers in between, the relationship between the input layer and the output layer becomes more and more complicated.
+
+But when there are more $x$ values (i.e. the previous layer has multiple nodes), the form will generalize to:
 
 $$
 \begin{aligned}
@@ -188,7 +193,7 @@ y &= \sum_{i=0}^n w_ix_i + b
 \end{aligned}
 $$
 
-But when there are also multiple $y$ values (i.e. previous layer also has multiple nodes), the form will further generlize to:
+But when there are also multiple $y$ values (i.e. the current layer also has multiple nodes), the form will further generlize to:
 
 $$
 \begin{aligned}
@@ -197,7 +202,7 @@ y_j &= \sum_{i=0}^n w_{j,i}x_i + b_j
 \end{aligned}
 $$
 
-But we can make the formula more simple by adding a $1$ to the list of $x$ values, and adding $b_j$ to the list of $w_{j}$ values.
+We can then make the formula more simple by adding a $1$ to the list of $x$ values, and adding $b_j$ to the list of $w_{j}$ values.
 
 $$
 \begin{aligned}
@@ -209,10 +214,9 @@ $$
 
 In pseudocode, the above formula will be expressed to:
 
-```rust
-for j in 0..m
-    y[j] = 0
-    for i in 0..n
+```py
+for j in [0, m]
+    for i in [0, n + 1]
         y[j] += w[i][j] * x[i]
 ```
 
@@ -232,11 +236,11 @@ y &= w x \\
 \end{bmatrix}
 &=
 \begin{bmatrix}
-    w_{0,0} & w_{0,1} & \cdots & w_{0,n} & b_0           \\
-    w_{1,0} & w_{1,1} & \cdots & w_{1,n} & b_1           \\
-    \vdots  & \vdots  & \ddots & \vdots  & \vdots        \\
-    w_{m-1,0} & w_{m-1,1} & \cdots & w_{m-1,n} & b_{m-1} \\
-    w_{m,0} & w_{m,1} & \cdots & w_{m,n} & b_m           \\
+    w_{0,0} & w_{0,1} & \dots & w_{0,n} & w_{0,n+1}         \\
+    w_{1,0} & w_{1,1} & \dots & w_{1,n} & w_{1,n+1}         \\
+    \vdots  & \vdots  & \ddots & \vdots  & \vdots           \\
+    w_{m-1,0} & w_{m-1,1} & \dots & w_{m-1,n} & w_{m-1,n+1} \\
+    w_{m,0} & w_{m,1} & \dots & w_{m,n} & w_{m,n+1}         \\
 \end{bmatrix}
 \begin{bmatrix}
     x_0 \\
@@ -244,6 +248,185 @@ y &= w x \\
     \vdots \\
     x_n \\
     1
+\end{bmatrix} \\
+\begin{bmatrix}
+    y_0 \\
+    y_1 \\
+    \vdots \\
+    y_{m-1} \\
+    y_m
+\end{bmatrix}
+&=
+\begin{bmatrix}
+    w_{0,0}x_0 + w_{0,1}x_1 + \dots + w_{0,n}x_n + w_{0,n+1} \\
+    w_{1,0}x_0 + w_{1,1}x_1 + \dots + w_{1,n}x_n + w_{1,n+1} \\
+    \vdots \\
+    w_{m-1,0}x_0 + w_{m-1,1}x_1 + \dots + w_{m-1,n}x_n + w_{m-1,n+1} \\
+    w_{m,0}x_0 + w_{m,1}x_1 + \dots + w_{m,n}x_n + w_{m,n+1} \\
 \end{bmatrix}
 \end{aligned}
 $$
+
+It seems to be all good now, except one thing - we only have 2 layers ($x$ and $y$). We must also generalize it to have multiple layers.
+
+Let $h_k$ be layer $k$, then $h_{k,i}$ is the value of the node $i$ in layer $k$. Also let $w_k$ be the weights between $h_{k-1}$ and $h_k$, then $w_{k,j,i}$ is the weight between $h_{k,j}$ and $h_{k-1,i}$.
+
+Then the previous formula will be further generlized.
+
+$$
+\begin{aligned}
+h_k &= w_k \text{concat}\left(h_{k-1}, [1]\right) \\
+\begin{bmatrix}
+    h_{k,0} \\
+    h_{k,1} \\
+    \vdots \\
+    h_{k,m-1} \\
+    h_{k,m}
+\end{bmatrix}
+&=
+\begin{bmatrix}
+    w_{k,0,0} & w_{k,0,1} & \dots & w_{k,0,n} & w_{k,0,n+1}         \\
+    w_{k,1,0} & w_{k,1,1} & \dots & w_{k,1,n} & w_{k,1,n+1}         \\
+    \vdots  & \vdots  & \ddots & \vdots  & \vdots           \\
+    w_{k,m-1,0} & w_{k,m-1,1} & \dots & w_{k,m-1,n} & w_{k,m-1,n+1} \\
+    w_{k,m,0} & w_{k,m,1} & \dots & w_{k,m,n} & w_{k,m,n+1}         \\
+\end{bmatrix}
+\begin{bmatrix}
+    h_{k-1,0} \\
+    h_{k-1,1} \\
+    \vdots \\
+    h_{k-1,n} \\
+    1
+\end{bmatrix} \\
+\begin{bmatrix}
+    h_{k,0} \\
+    h_{k,1} \\
+    \vdots \\
+    h_{k,m-1} \\
+    h_{k,m}
+\end{bmatrix}
+&=
+\begin{bmatrix}
+    w_{k,0,0}h_{k-1,0} + w_{k,0,1}h_{k-1,1} + \dots + w_{k,0,n}h_{k-1,n} + w_{k,0,n+1} \\
+    w_{k,1,0}h_{k-1,0} + w_{k,1,1}h_{k-1,1} + \dots + w_{k,1,n}h_{k-1,n} + w_{k,1,n+1} \\
+    \vdots \\
+    w_{k,m-1,0}h_{k-1,0} + w_{k,m-1,1}h_{k-1,1} + \dots + w_{k,m-1,n}h_{k-1,n} + w_{k,m-1,n+1} \\
+    w_{k,m,0}h_{k-1,0} + w_{k,m,1}h_{k-1,1} + \dots + w_{k,m,n}h_{k-1,n} + w_{k,m,n+1} \\
+\end{bmatrix}
+\end{aligned}
+$$
+
+> [!NOTE]
+> The previous layer is not really the $x$ in our original formula, because remember our original formula's $x$ has a $1$ at the end for multiplying with the bias!
+>
+> So we also need to $\text{concat}$ a $1$ to $h_{k-1}$ to make the dot product valid.
+
+We are almost there! There is a final step, we need to apply an [activation function](https://en.wikipedia.org/wiki/Activation_function) on the result before really assigning it to the next layer.
+
+$$
+h_k = \text{activate}\left(w_k \text{concat}\left(h_{k-1}, [1]\right)\right)
+$$
+
+> [!NOTE]
+> While in some scenario, activation functions may not be needed, but the reason why activation functions are often used in between layers is because it provides nonlinearity to the model and clip the values to a certain range, while still preserving differentiability so that the model can still learn.
+>
+> Intuitively, it is like asking the neural network to think step by step instead of doing everything in one go by keeping the value in a certain range, e.g. "Am I in danger?" -> "Can I outrun the danger?"/"Can I win against the danger?" -> "Should I run or fight?".
+
+After figuring out the math, here is a summary of what we need to do in the [`activate`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-3/engine/car_nn_vis.py#L83) function:
+
+1. We need to find the first hidden layer's value `self.hiddens[0]` from the `input` parameter by doing the computation $h_0 = \text{activate}\left(w_0 \text{concat}(\dots h_{-1}, [1])\right)$, except we don't have $h_{-1}$ so we replace it with the `input`.
+2. Then we loop over each adjacent layers $h_k$ and $h_{k-1}$ and apply the same computation $h_k = \text{activate}\left(w_k \text{concat}(\dots h_{k-1}, [1])\right)$.
+3. The output layer will be obtained in the same way.
+4. Remember to clip the final output to [-1, 1] because it is what [`AICar._get_input`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-3/engine/entity/ai_car.py#L211) expects.
+
+Here are some useful [numpy](https://numpy.org/) functions: [`numpy.concatenate`](https://numpy.org/doc/stable/reference/generated/numpy.concatenate.html), [`numpy.dot`](https://numpy.org/doc/stable/reference/generated/numpy.dot.html), [`numpy.clip`](https://numpy.org/doc/stable/reference/generated/numpy.clip.html).
+
+```py
+    def activate(
+        self, inputs: npt.NDArray[np.float32]
+    ) -> npt.NDArray[np.float32]:
+        """
+        Activate the neural network.
+
+        :param inputs: The input vector
+        :return: The output vector
+        """
+        # Check if the input size is correct
+        if len(inputs) != self.layer_sizes[0]:
+            raise ValueError(
+                f"Expected {self.layer_sizes[0]} inputs, got {len(inputs)}"
+            )
+
+        # Calculate the first hidden layer
+        self.hiddens[0] = _____(
+            np._____(np._____((_____, [1.0])), _____)
+        )
+
+        # Calculate the remaining hidden layers in a loop
+        for i in range(1, len(self.hiddens)):
+            self.hiddens[i] = _____(
+                np._____(
+                    np._____((_____, [1.0])),
+                    _____,
+                )
+            )
+
+        # Calculate the output layer, and also clip the values to [-1, 1]
+        # because it is what is required by the car
+        return np.clip(
+            np._____(
+                np._____((_____, [1.0])),
+                _____,
+            ),
+            -1.0,
+            1.0,
+        )
+```
+
+<details>
+
+<summary>Solution Code</summary>
+
+```py
+    def activate(
+        self, inputs: npt.NDArray[np.float32]
+    ) -> npt.NDArray[np.float32]:
+        """
+        Activate the neural network.
+
+        :param inputs: The input vector
+        :return: The output vector
+        """
+        # Check if the input size is correct
+        if len(inputs) != self.layer_sizes[0]:
+            raise ValueError(
+                f"Expected {self.layer_sizes[0]} inputs, got {len(inputs)}"
+            )
+
+        # Calculate the first hidden layer
+        self.hiddens[0] = self.activation(
+            np.dot(np.concatenate((inputs, [1.0])), self.weights[0])
+        )
+
+        # Calculate the remaining hidden layers in a loop
+        for i in range(1, len(self.hiddens)):
+            self.hiddens[i] = self.activation(
+                np.dot(
+                    np.concatenate((self.hiddens[i - 1], [1.0])),
+                    self.weights[i],
+                )
+            )
+
+        # Calculate the output layer, and also clip the values to [-1, 1]
+        # because it is what is required by the car
+        return np.clip(
+            np.dot(
+                np.concatenate((self.hiddens[-1], [1.0])),
+                self.weights[-1],
+            ),
+            -1.0,
+            1.0,
+        )
+```
+
+</details>
