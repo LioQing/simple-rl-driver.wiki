@@ -429,3 +429,283 @@ Then, implement the [`AICar.draw_sensor`](https://github.com/LioQing/simple-rl-d
 ```
   
 </details>
+
+# Main Functions
+
+Now that the AI car class is fully implemented, let's put them into [`game.main`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-2/game/main.py) and [`train.main`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-2/train/main.py).
+
+## Gameplay Mode
+
+In gameplay mode, we need to do the same for our AI Car as our player Car in the [`restart`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-2/game/main.py#L133) function - reseting its state.
+
+```py
+    # Define the restart function
+    def restart():
+        # If `args.follow_ai` is False, reset the state of the player car by
+        # calling `reset_state` with the track
+        if not args.follow_ai:
+            player_car.reset_state(track)
+
+		#vvv NEW vvv#
+        
+        # Reset the state of each AI car by calling `reset_state` with the
+        # track
+        for car in ai_cars:
+            car.reset_state(track)
+
+		#^^^ NEW ^^^#
+```
+
+<details>
+
+<summary>Solution Code</summary>
+
+```py
+    # Define the restart function
+    def restart():
+        # If `args.follow_ai` is False, reset the state of the player car by
+        # calling `reset_state` with the track
+        if not args.follow_ai:
+            player_car.reset_state(track)
+
+		#vvv NEW vvv#
+        
+        # Reset the state of each AI car by calling `reset_state` with the
+        # track
+        for car in ai_cars:
+            car.reset_state(track)
+
+		#^^^ NEW ^^^#
+```
+  
+</details>
+
+Then, we also need to call the update function, as well as sort the AI cars according to their fitness since the camera will always follow the first car in the `ai_cars` list.
+
+```py
+        # Update the player car if `args.follow_ai` is False
+        if not args.follow_ai:
+            player_car.update(fixed_dt, track)
+
+		#vvv NEW vvv#
+            
+        # Update each AI car
+        #
+        # Skip the car if it is out of track
+        for car in ai_cars:
+            if _____:
+                continue
+
+            _____
+
+        # If AI follow mode is enabled, sort
+        # the AI cars by fitness in descending order
+        if args.follow_ai:
+            ai_cars.sort(key=lambda x: _____, reverse=_____)
+
+		#^^^ NEW ^^^#
+
+        # Update the camera to follow the first AI car if `args.follow_ai` is
+        # True, otherwise follow the player car
+        camera.update(fixed_dt, args.follow_ai and ai_cars[0])
+```
+
+<details>
+
+<summary>Solution Code</summary>
+
+```py
+        # Update the player car if `args.follow_ai` is False
+        if not args.follow_ai:
+            player_car.update(fixed_dt, track)
+
+		#vvv NEW vvv#
+            
+        # Update each AI car
+        #
+        # Skip the car if it is out of track
+        for car in ai_cars:
+            if car.out_of_track:
+                continue
+
+            car.update(fixed_dt, track)
+
+        # If AI follow mode is enabled, sort
+        # the AI cars by fitness in descending order
+        if args.follow_ai:
+            ai_cars.sort(key=lambda x: x.fitness, reverse=True)
+
+		#^^^ NEW ^^^#
+
+        # Update the camera to follow the first AI car if `args.follow_ai` is
+        # True, otherwise follow the player car
+        camera.update(fixed_dt, args.follow_ai and ai_cars[0])
+```
+  
+</details>
+
+Now try it out with `python main.py game -t demo0 -n demo -a 5` and you should now see the sensors of the AI cars being drawn, and that they are now going forward and turning left.
+
+## Training Mode
+
+In training mode, we are going to do similar things to the gameplay mode.
+
+However in addition, we want to make the training be able to go into next iteration after all the cars are out of track, or when the user press the return key. This way the training can actually go into the next iteration, in other words allowing the AI to retry and learn.
+
+Let's first define a `next_iter` function that resets the AI cars.
+
+```py
+    # Reset the state of each car by calling `reset_state` with the track
+    for car in ai_cars:
+        car.reset_state(track)
+
+	#vvv NEW vvv#
+        
+    # Define the next iteration function for the AI cars
+    def next_iter():
+        # Reset the state of each car
+        _____:
+        	_____
+
+	#^^^ NEW ^^^#
+            
+    # Main loop forever while `running` is True
+    running = True
+    fixed_dt = 0.032
+    skip_frame_counter = 0
+    while running:
+    	# ...
+```
+
+<details>
+
+<summary>Solution Code</summary>
+
+```py
+    # Reset the state of each car by calling `reset_state` with the track
+    for car in ai_cars:
+        car.reset_state(track)
+
+	#vvv NEW vvv#
+        
+    # Define the next iteration function for the AI cars
+    def next_iter():
+        # Reset the state of each car
+        for car in ai_cars:
+            car.reset_state(track)
+
+	#^^^ NEW ^^^#
+            
+    # Main loop forever while `running` is True
+    running = True
+    fixed_dt = 0.032
+    skip_frame_counter = 0
+    while running:
+    	# ...
+```
+  
+</details>
+
+Then, we can call it when the user press the return key, or all cars are out of track. Also, add the same update logics as in the gameplay mode.
+
+```py
+
+				# ...
+                
+                if (
+                    pygame.key.get_mods() & pygame.KMOD_CTRL
+                    and event.key == pygame.K_s
+                ):
+                    # If control + s is pressed, we save the neural network
+                    save_nn(args, ai_cars)
+
+				#vvv NEW vvv#
+
+                if event.key == pygame.K_RETURN:
+                    # If enter is pressed, we trigger the next iteration
+                    #
+                    # Also randomize the new track before the next iteration
+                    track = random.choice(tracks)
+                    _____
+
+        # If all cars are out of track, trigger the next iteration
+        #
+        # Also randomize the new track before the next iteration
+        if _____:
+            track = random.choice(tracks)
+            _____
+
+        # Update each car
+        #
+        # Skip the car if it is out of track
+        for car in ai_cars:
+            if car.out_of_track:
+                continue
+
+            car.update(fixed_dt, track)
+
+        # Sort the AI cars by fitness in descending order
+        ai_cars.sort(key=lambda x: x.fitness, reverse=True)
+
+		#^^^ NEW ^^^#
+        
+        # Update the camera to follow the first AI car, i.e. the most fit car
+        camera.update(fixed_dt, ai_cars[0])
+        
+        # ...
+```
+
+<details>
+
+<summary>Solution Code</summary>
+
+```py
+
+				# ...
+                
+                if (
+                    pygame.key.get_mods() & pygame.KMOD_CTRL
+                    and event.key == pygame.K_s
+                ):
+                    # If control + s is pressed, we save the neural network
+                    save_nn(args, ai_cars)
+
+				#vvv NEW vvv#
+
+                if event.key == pygame.K_RETURN:
+                    # If enter is pressed, we trigger the next iteration
+                    #
+                    # Also randomize the new track before the next iteration
+                    track = random.choice(tracks)
+                    next_iter()
+
+        # If all cars are out of track, trigger the next iteration
+        #
+        # Also randomize the new track before the next iteration
+        if all(car.out_of_track for car in ai_cars):
+            track = random.choice(tracks)
+            next_iter()
+
+        # Update each car
+        #
+        # Skip the car if it is out of track
+        for car in ai_cars:
+            if car.out_of_track:
+                continue
+
+            car.update(fixed_dt, track)
+
+        # Sort the AI cars by fitness in descending order
+        ai_cars.sort(key=lambda x: x.fitness, reverse=True)
+
+		#^^^ NEW ^^^#
+        
+        # Update the camera to follow the first AI car, i.e. the most fit car
+        camera.update(fixed_dt, ai_cars[0])
+        
+        # ...
+```
+  
+</details>
+
+Now, try it out with `python main.py train -t demo0 demo1 demo2 -n my-nn -s -90 -45 0 45 90 -z 4 4 2 -f leaky_relu -q 3 -a 10 -c 3`. When all cars are out of track or you press return key, it should now reset automatically.
