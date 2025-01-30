@@ -1060,7 +1060,7 @@ Now, try it out with `python main.py train -t demo0 demo1 demo2 -n my-nn -s -90 
 
 Now, let's implement the gameplay mode, where we will actually have a controllable player car.
 
-First, we also need to initialize the cars, but this time we are going to initialize the player car, and only initialize the AI cars if the [`args.nn`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-1/train/main.py#L134-L140) argument is provided. To initialize the player car, we should also provide the color of the car using the [`args.color`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-1/train/main.py#L157-L165) argument.
+First, we also need to initialize the cars, but this time we are going to initialize the player car, and only initialize the AI cars if the [`args.nn`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-1/train/main.py#L200-L207) argument is provided. To initialize the player car, we should also provide the color of the car using the [`args.color`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-1/train/main.py#L292-L300) argument.
 
 ```py
     # Setup the track by loading it
