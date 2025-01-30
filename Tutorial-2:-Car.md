@@ -10,8 +10,8 @@ This tutorial focuses on the implementation of the [`Car`](https://github.com/Li
 > 
 > - [`engine.entity.car`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-1/engine/entity/car.py)
 > - [`engine.entity.player_car`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-1/engine/entity/player_car.py)
-> - [`game.main`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-2/game/main.py)
-> - [`train.main`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-2/train/main.py)
+> - [`game.main`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-1/game/main.py)
+> - [`train.main`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-1/train/main.py)
 
 # Car Preparation
 
@@ -809,7 +809,7 @@ class PlayerCar(Car):
 
 # Main Functions
 
-Next we are going to add the cars into [`game.main`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-2/game/main.py) and [`train.main`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-2/train/main.py).
+Next we are going to add the cars into [`game.main`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-1/game/main.py) and [`train.main`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-1/train/main.py).
 
 ## Training Mode
 
@@ -819,7 +819,7 @@ Let's first add the cars into the training mode. While the training mode does no
 >
 > The `AICar` class is not implemented yet, it currently does not do anything, i.e. `_get_input` returns `Car.Input(0, 0)`. We will implement it in the next tutorial.
 
-First, we are going to use the [`load_nn`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-2/train/main.py#L27) function to load the sensor rotations, weights, hidden layer sizes, activation function, and color of the AI cars. We don't really need to use these yet because the AI cars don't do anything, but we need them to initialize the AI cars. Then initialize the AI cars into a list using the loaded data, the [`args.ai_count`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-2/train/main.py#L252-L259) argument, and the [`args.init_mutate_noise`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-2/train/main.py#L268-L275).
+First, we are going to use the [`load_nn`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-1/train/main.py#L27) function to load the sensor rotations, weights, hidden layer sizes, activation function, and color of the AI cars. We don't really need to use these yet because the AI cars don't do anything, but we need them to initialize the AI cars. Then initialize the AI cars into a list using the loaded data, the [`args.ai_count`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-1/train/main.py#L252-L259) argument, and the [`args.init_mutate_noise`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-1/train/main.py#L268-L275).
 
 ```py
     # Create a camera object
@@ -1060,7 +1060,7 @@ Now, try it out with `python main.py train -t demo0 demo1 demo2 -n my-nn -s -90 
 
 Now, let's implement the gameplay mode, where we will actually have a controllable player car.
 
-First, we also need to initialize the cars, but this time we are going to initialize the player car, and only initialize the AI cars if the [`args.nn`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-2/train/main.py#L134-L140) argument is provided. To initialize the player car, we should also provide the color of the car using the [`args.color`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-2/train/main.py#L157-L165) argument.
+First, we also need to initialize the cars, but this time we are going to initialize the player car, and only initialize the AI cars if the [`args.nn`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-1/train/main.py#L134-L140) argument is provided. To initialize the player car, we should also provide the color of the car using the [`args.color`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-1/train/main.py#L157-L165) argument.
 
 ```py
     # Setup the track by loading it
@@ -1207,7 +1207,7 @@ from engine.entity.player_car import PlayerCar
 from engine.entity.track import Track
 ```
 
-Next we are going to call the update logics in the main loop for the player car so the player can control the car's input. Also note that [`args.follow_ai`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-2/train/main.py#L166-L171) argument should be taken into account.
+Next we are going to call the update logics in the main loop for the player car so the player can control the car's input. Also note that [`args.follow_ai`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-1/train/main.py#L166-L171) argument should be taken into account.
 
 ```py
                 if (
