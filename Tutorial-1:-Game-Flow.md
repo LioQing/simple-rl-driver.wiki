@@ -181,7 +181,7 @@ Lastly, after the loop finishes which indicates the game has quitted, we are goi
 
 </details>
 
-Now if we run `python main.py game`, we should see a white screen that can be closed by pressing the close button or Ctrl + Q.
+Now if we run `python main.py game -t demo0`, we should see a white screen that can be closed by pressing the close button or Ctrl + Q.
 
 ## Training Mode
 
@@ -376,7 +376,7 @@ Lastly, we are also going to cleanup the same way as the gamplay mode.
 
 </details>
 
-Now if we run `python main.py train`, we should see the same white screen as in gameplay mode that can be closed by pressing the close button or Ctrl + Q.
+Now if we run `python main.py train -t demo0 -n demo`, we should see the same white screen as in gameplay mode that can be closed by pressing the close button or Ctrl + Q.
 
 # Entity
 
@@ -812,7 +812,7 @@ Then we also need to call the [`Camera.update`](https://github.com/LioQing/simpl
 >
 > It is where the [`Camera.get_coord`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-0/engine/entity/camera.py#L24) is used to correctly display the track.
 
-Now if we run `python main.py game`, we should see the track.
+Now if we run `python main.py game -t demo0`, we should see the track.
 
 > [!TIP]
 > We can try to move the camera to see the track being updated in real time with respect to the camera's perspective!
@@ -855,7 +855,7 @@ Now if we run `python main.py game`, we should see the track.
 >         #^^^ UPDATED ^^^#
 > ```
 >
-> Then, let's try it with `python main.py game`.
+> Then, let's try it with `python main.py game -t demo0`.
 
 # Add Entity to Training Mode
 
@@ -1081,7 +1081,7 @@ Next, let's update the camera and draw the track.
 
 </details>
 
-Now if we run `python main.py train`, we should see the track.
+Now if we run `python main.py train -t demo0 -n demo`, we should see the track.
 
 > [!TIP]
 > We can do the same thing that we did in gameplay mode to try to control the camera with keyboard and see if the track updates correctly with respect to the camera's perspective.
