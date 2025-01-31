@@ -1,7 +1,7 @@
 # Introduction
 
 > [!IMPORTANT]
-> This tutorial starts at the [workshop-tutorial-0](https://github.com/LioQing/simple-rl-driver/tree/workshop-tutorial-01) branch and the complete solution can be found at [workshop-tutorial-1](https://github.com/LioQing/simple-rl-driver/tree/workshop-tutorial-1) branch.
+> This tutorial starts at the [workshop-tutorial-0](https://github.com/LioQing/simple-rl-driver/tree/workshop-tutorial-0) branch and the complete solution can be found at [workshop-tutorial-1](https://github.com/LioQing/simple-rl-driver/tree/workshop-tutorial-1) branch.
 
 This tutorial focuses on the implementation of the game flow and the [`Camera`](https://github.com/LioQing/simple-rl-driver/blob/workshop-tutorial-0/engine/entity/camera.py#L11) class.
 
